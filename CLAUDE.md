@@ -51,6 +51,15 @@ NCDC フロントエンドエンジニア採用課題。既存の NestJS 製バ�
 - 事実と推測を区別する。docs/ では確度区分（仕様記載／画像から推定／ユーザー提供の実機確認結果／ソースコード確認済み／未確認）と出典パスを付ける。
 - 課題原文にない内容を必須要件として扱わない。追加仕様は「追加仕様」と明示し、README に記載する。
 
+### 実装のルール
+
+- 変更後は `npm run lint`、`npm run typecheck`、`npm test` を実行し、すべて通ることを確認する。
+- スタイルは Panda CSS で書き、色・余白・サイズなどは `panda.config.ts` のトークンだけを使う（`strictTokens` で型エラーになる）。コンポーネントからは semantic token（`bg.*`、`text.*`、`border.*`）を参照する。
+- `css()` には静的に解析できるリテラルだけを書く。実行時の値を渡さない（CSS が生成されずエラーにもならない）。切り替えは recipe の variant、`data-*` / ARIA 属性、CSS 変数で行う（docs/tech-selection.md §3-6）。
+- Panda CSS は v2 の公式ドキュメントだけを参照する。v2 はプリセットを自動で含まない（`@pandacss/preset-base` のみ使用）。
+- React Router は Data Mode だが、loader / action / `useFetcher` / `<Form>` は使わない。データの取得・更新は TanStack Query で行う。
+- `panda.config.ts` を変更したら `npm run codegen` を実行する。
+
 ### 進め方
 
 - 実装に着手する前、および大規模な変更・重要な設計変更の前に、方針を説明して確認を取る。

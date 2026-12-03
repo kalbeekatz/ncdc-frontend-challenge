@@ -197,6 +197,7 @@ API レスポンスとフォーム入力では、スキーマの**厳しさが�
 - `panda codegen --watch` は config の変更を監視して再生成する
 - `strictTokens`（トークンのある `color`・`bg` などで、トークン以外の値を禁止）と `strictPropertyValues`（値の候補が決まっているプロパティで不正な値を禁止）は v2 にも存在する（既定は false）
 - v2 は「生成しなくなったファイルを削除しない」。不要な生成物を消すには `panda codegen --clean`
+- **v2 はプリセットを自動で含まない**（「None are added for you」）。`@pandacss/preset-base`（ユーティリティ・条件・shorthand）を入れないと、`color` などがトークンと結び付かず `strictTokens` が効かない。導入時に確認済み（2026-12-04）：preset-base だけを入れ、汎用テーマの `@pandacss/preset-panda` は入れない（デザイン外の色トークンを使えなくするため）
 - Chakra UI v3（3.38.0）は「現在は実行時に Emotion を使う」と明記している。将来は Panda CSS に着想を得たゼロランタイムに移行する予定
 
 #### 比較［評価］

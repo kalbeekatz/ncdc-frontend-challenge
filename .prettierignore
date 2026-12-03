@@ -1,0 +1,5 @@
+styled-system
+dist
+package-lock.json
+# 日本語の表を含む文書は手で整形する
+*.md

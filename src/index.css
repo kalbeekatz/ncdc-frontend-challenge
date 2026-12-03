@@ -1,0 +1,2 @@
+/* Panda CSS のレイヤー宣言。このファイルが生成 CSS の起点になる（@pandacss/vite） */
+@layer reset, base, tokens, recipes, utilities;

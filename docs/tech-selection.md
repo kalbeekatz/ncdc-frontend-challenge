@@ -66,7 +66,7 @@
 | スタイリング | **Panda CSS** | 2.6 系（`@pandacss/dev`、`@pandacss/vite`） |
 | アクセシブルな部品 | **Radix UI**（Dialog から必要なものだけ） | `@radix-ui/react-dialog` 1.3 系（一括パッケージ `radix-ui` 1.8 系もある） |
 | Lint | **Oxlint** | 1.96 系 |
-| 型チェック | **TypeScript（`tsc --noEmit`）** | — |
+| 型チェック | **TypeScript（`tsc -b`。ブラウザ用 `tsconfig.app.json` と設定ファイル用 `tsconfig.node.json` に分割）** | — |
 | フォーマット | **Prettier** | 3.10 系 |
 | テスト | **Vitest＋React Testing Library＋MSW** | Vitest 5.1 系、`@testing-library/react` 16.3 系、MSW 3.0 系、jsdom 31 系 |
 | CI | **GitHub Actions** | — |
@@ -197,6 +197,7 @@ API レスポンスとフォーム入力では、スキーマの**厳しさが�
 - `panda codegen --watch` は config の変更を監視して再生成する
 - `strictTokens`（トークンのある `color`・`bg` などで、トークン以外の値を禁止）と `strictPropertyValues`（値の候補が決まっているプロパティで不正な値を禁止）は v2 にも存在する（既定は false）
 - v2 は「生成しなくなったファイルを削除しない」。不要な生成物を消すには `panda codegen --clean`
+- **v2 はプリセットを自動で含まない**（「None are added for you」）。`@pandacss/preset-base`（ユーティリティ・条件・shorthand）を入れないと、`color` などがトークンと結び付かず `strictTokens` が効かない。導入時に確認済み（2026-12-04）：preset-base だけを入れ、汎用テーマの `@pandacss/preset-panda` は入れない（デザイン外の色トークンを使えなくするため）
 - Chakra UI v3（3.38.0）は「現在は実行時に Emotion を使う」と明記している。将来は Panda CSS に着想を得たゼロランタイムに移行する予定
 
 #### 比較［評価］
@@ -257,7 +258,7 @@ API レスポンスとフォーム入力では、スキーマの**厳しさが�
 |---|---|---|
 | `prepare` | `panda codegen` | clone 直後からエディタで型が効く |
 | `codegen` | `panda codegen --clean` | 手動で作り直すとき |
-| `typecheck` | `panda codegen && tsc --noEmit` | config の変更後に codegen を忘れても、型チェックは最新の生成物で行われる。codegen は数秒程度の見込み［評価・未計測］ |
+| `typecheck` | `panda codegen && tsc -b` | config の変更後に codegen を忘れても、型チェックは最新の生成物で行われる。codegen は数秒程度の見込み［評価・未計測］ |
 | `test` | `vitest run` | Vitest がプラグイン経由で生成しない場合に備え、`prepare` の生成物を前提にする。導入時に、`styled-system` を消した状態で `vitest run` が通るかを確認し、通らなければ `test` にも `panda codegen &&` を付ける |
 | `build` | `vite build` | プラグインが生成する。型チェックは `typecheck` が担当するので、`tsc && vite build` にはしない（CI での重複を避ける） |
 
@@ -311,7 +312,7 @@ API レスポンスとフォーム入力では、スキーマの**厳しさが�
 | ツール | 責務 | 補足［評価］ |
 |---|---|---|
 | **Oxlint** | 静的解析：eslint・typescript・unicorn・oxc（既定）＋ react・jsx-a11y・import（明示）、テストファイルだけ vitest | 型情報を使う Lint は当面使わない（`tsc` で十分。速度を優先）。ESLint 専用のプラグインは使わない。必要になったら JS プラグイン（alpha）より先に代替ルールを探す |
-| **TypeScript** | 型チェック（`tsc --noEmit`）。Panda の生成型を含む | トークン違反の検出もここで行う |
+| **TypeScript** | 型チェック（`tsc -b`。`noEmit` のプロジェクト参照）。Panda の生成型を含む | トークン違反の検出もここで行う |
 | **Prettier** | フォーマット | Oxfmt は安定度の表記がないので見送る（将来の検討） |
 | **Vitest** | テスト | — |
 
@@ -387,7 +388,7 @@ API レスポンスとフォーム入力では、スキーマの**厳しさが�
 |---|---|
 | `format:check` | `prettier --check .` |
 | `lint` | `oxlint` |
-| `typecheck` | `panda codegen && tsc --noEmit`（§3-6「コード生成と実行順序」） |
+| `typecheck` | `panda codegen && tsc -b`（§3-6「コード生成と実行順序」） |
 | `test` | `vitest run` |
 | `build` | `vite build`（Panda のプラグインが生成と CSS の出力を行う） |
 | `prepare` | `panda codegen`（`npm ci` / `npm install` のときに実行される想定。§3-6） |

@@ -12,7 +12,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "codegen": "panda codegen --clean",
-    "typecheck": "panda codegen && tsc --noEmit",
+    "typecheck": "panda codegen && tsc -b",
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -109,7 +109,7 @@ npm run dev     # 開発サーバーを起動する
 |---|---|
 | `npm run format:check` | フォーマットの確認（Prettier） |
 | `npm run lint` | Lint（Oxlint） |
-| `npm run typecheck` | 型チェック（Panda CSS のコード生成 → `tsc --noEmit`） |
+| `npm run typecheck` | 型チェック（Panda CSS のコード生成 → `tsc -b`） |
 | `npm test` | テスト（Vitest）。バックエンドは不要 |
 | `npm run build` | 本番用ビルド |
 

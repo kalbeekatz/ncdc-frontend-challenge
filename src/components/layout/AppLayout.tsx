@@ -79,6 +79,8 @@ const styles = {
     minWidth: '0',
   }),
   main: css({
+    display: 'flex',
+    flexDirection: 'column',
     flex: '1',
     minHeight: '0',
     marginTop: '30',

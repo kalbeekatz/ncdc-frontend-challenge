@@ -1,5 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
-import { ContentNotFoundError, fetchContent, fetchContents } from './api'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  ContentNotFoundError,
+  type ContentUpdate,
+  fetchContent,
+  fetchContents,
+  updateContent,
+} from './api'
 
 /** queryKey はこの 1 か所で定義する（docs/tech-selection.md §3-4） */
 export const contentKeys = {
@@ -21,5 +27,17 @@ export function useContentQuery(id: number) {
     queryFn: () => fetchContent(id),
     // 「見つからない」は再試行しても結果が変わらないので、すぐにエラーとして表示する
     retry: (failureCount, error) => !(error instanceof ContentNotFoundError) && failureCount < 1,
+  })
+}
+
+export function useUpdateContentMutation(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (update: ContentUpdate) => updateContent(id, update),
+    onSuccess: async (content) => {
+      // 詳細はレスポンスでそのまま更新し、一覧（サイドバーのタイトル）は再取得する
+      queryClient.setQueryData(contentKeys.detail(id), content)
+      await queryClient.invalidateQueries({ queryKey: contentKeys.list() })
+    },
   })
 }

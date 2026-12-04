@@ -1,6 +1,7 @@
 import { css } from 'styled-system/css'
 import type { Content } from '../schema'
-import { EditableField } from './EditableField'
+import { BodyField } from './BodyField'
+import { TitleField } from './TitleField'
 
 type ContentViewProps = {
   content: Content
@@ -10,8 +11,8 @@ type ContentViewProps = {
 export function ContentView({ content }: ContentViewProps) {
   return (
     <article className={styles.root}>
-      <EditableField contentId={content.id} field="title" value={content.title} />
-      <EditableField contentId={content.id} field="body" value={content.body} />
+      <TitleField contentId={content.id} value={content.title} />
+      <BodyField contentId={content.id} value={content.body} />
     </article>
   )
 }

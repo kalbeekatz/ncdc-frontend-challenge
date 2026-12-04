@@ -27,13 +27,6 @@ export function TitleField({ contentId, value }: TitleFieldProps) {
           aria-label="タイトル"
           // タイトルが空のときは表示中だけ「無題」と出す（編集中に出すと値が入っているように見える）
           placeholder={inputProps.readOnly ? UNTITLED_LABEL : undefined}
-          // 編集を始めてフォーカスが移ったら、カーソルを末尾に置く
-          onFocus={(event) => {
-            const input = event.currentTarget
-            if (!input.readOnly) {
-              input.setSelectionRange(input.value.length, input.value.length)
-            }
-          }}
           className={cx(className, styles.input, !inputProps.readOnly && styles.editing)}
         />
       )}

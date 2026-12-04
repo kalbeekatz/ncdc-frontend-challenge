@@ -1,12 +1,4 @@
-import {
-  type ChangeEvent,
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from 'react'
+import { type ChangeEvent, type ReactNode, type RefObject, useId, useRef, useState } from 'react'
 import { css, cx } from 'styled-system/css'
 import type { z } from 'zod'
 import cancelIcon from '@/assets/icons/cancel.svg'
@@ -66,19 +58,15 @@ export function InlineEditField({
   const inputRef = useRef<(HTMLInputElement & HTMLTextAreaElement) | null>(null)
   const errorId = useId()
 
-  // 編集を始めたら入力欄にフォーカスを移す。スクロール位置は動かさない
-  useEffect(() => {
-    if (isEditing) {
-      inputRef.current?.focus({ preventScroll: true })
-    }
-  }, [isEditing])
-
   const validation = isEditing ? schema.safeParse(draft) : null
   const errorMessage = validation?.success === false ? validation.error.issues[0]?.message : null
 
   const startEditing = () => {
     onEditStart?.()
     setDraft(value ?? '')
+    // Edit ボタンは消えるので、入力欄にフォーカスを移す（フォーカスの行き場をなくさない）。
+    // 入力欄は表示中も存在するので、描画を待たずにここで移せる。スクロール位置は動かさない
+    inputRef.current?.focus({ preventScroll: true })
   }
   const cancelEditing = () => setDraft(null)
 

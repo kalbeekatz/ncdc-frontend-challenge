@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ContentNotFoundError,
   type ContentUpdate,
+  createContent,
+  deleteContent,
   fetchContent,
   fetchContents,
   updateContent,
@@ -39,5 +41,28 @@ export function useUpdateContentMutation(id: number) {
       queryClient.setQueryData(contentKeys.detail(id), content)
       await queryClient.invalidateQueries({ queryKey: contentKeys.list() })
     },
+  })
+}
+
+export function useCreateContentMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: createContent,
+    onSuccess: async (content) => {
+      queryClient.setQueryData(contentKeys.detail(content.id), content)
+      await queryClient.invalidateQueries({ queryKey: contentKeys.list() })
+    },
+  })
+}
+
+export function useDeleteContentMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteContent,
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: contentKeys.detail(id) })
+    },
+    // 失敗しても一覧を取り直し、実際の状態にそろえる
+    onSettled: () => queryClient.invalidateQueries({ queryKey: contentKeys.list() }),
   })
 }

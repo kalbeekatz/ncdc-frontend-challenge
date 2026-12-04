@@ -40,6 +40,9 @@ const buttonRecipe = cva({
         },
       },
       secondary: {
+        // 枠線（上下 2px）の分だけ上の余白をなくし、アイコンとラベルの位置を他のボタンとそろえる
+        // （デザイン：アイコンは上端から 2px、ラベルは 26px。docs/design-spec.md §5）
+        paddingTop: '0',
         backgroundColor: 'action.secondary.default',
         color: 'action.secondary.foreground',
         borderWidth: 'thick',

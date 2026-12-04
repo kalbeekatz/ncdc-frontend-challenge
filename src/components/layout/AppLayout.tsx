@@ -4,7 +4,7 @@ import { css } from 'styled-system/css'
 import logoUrl from '@/assets/icons/logo.svg'
 
 type AppLayoutProps = {
-  /** サイドバーのメニュー一覧（ページ一覧の機能が差し込む） */
+  /** サイドバーのロゴより下の中身（ページ一覧と下部のボタン領域。ページの機能が差し込む） */
   sidebarContent?: ReactNode
 }
 
@@ -18,8 +18,6 @@ export function AppLayout({ sidebarContent }: AppLayoutProps) {
           <span className={styles.serviceName}>ServiceName</span>
         </div>
         <div className={styles.sidebarBody}>{sidebarContent}</div>
-        {/* TODO: ページの作成・削除のボタン（Edit / New page / Done）を置く */}
-        <div className={styles.sidebarFooter} />
       </aside>
       <div className={styles.mainColumn}>
         <main className={styles.main}>
@@ -63,15 +61,10 @@ const styles = {
     fontWeight: 'bold',
     color: 'text.logo',
   }),
+  // 余白やスクロールは差し込まれる中身が決める
   sidebarBody: css({
     flex: '1',
-    overflowY: 'auto',
-    paddingLeft: '40',
-  }),
-  sidebarFooter: css({
-    flexShrink: '0',
-    height: 'footer',
-    backgroundColor: 'bg.canvas',
+    minHeight: '0',
   }),
   mainColumn: css({
     display: 'flex',

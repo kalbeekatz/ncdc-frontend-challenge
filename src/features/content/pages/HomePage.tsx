@@ -12,8 +12,7 @@ export function HomePage() {
   }
   const first = contents[0]
   if (!first) {
-    // TODO: ページ作成への導線を付け、0 件のときの表示を整える
-    return <p>ページがありません</p>
+    return <p>ページがありません。サイドバーの Edit から New page を押すと作成できます</p>
   }
   return <Navigate to={`/pages/${first.id}`} replace />
 }

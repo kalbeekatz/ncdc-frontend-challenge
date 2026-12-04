@@ -1,10 +1,10 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { setupFakeContentApi, timestamps } from '@/test/fakeContentApi'
-import { renderRoutes } from '@/test/renderRoutes'
+import { setupFakeContentApi, timestamps } from '@/features/content/testing/fakeContentApi'
+import { renderRoutes } from '@/app/testing/renderRoutes'
 
-// ルートごと描画する結合テスト：URL とページの表示・選択の対応を確かめる
+// URL とページの表示・選択の対応を確かめる
 describe('ページの表示と選択', () => {
   beforeEach(() => {
     setupFakeContentApi([

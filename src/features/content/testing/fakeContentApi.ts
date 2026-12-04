@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { API_BASE_URL } from '@/lib/api/client'
-import { server } from './server'
+import { server } from '@/test/server'
 
 export type StoredContent = {
   id: number
@@ -16,8 +16,9 @@ export const timestamps = {
 }
 
 /**
- * 結合テスト用の、簡易的なバックエンドの模擬（一覧・詳細・更新）。
- * 更新した内容は一覧・詳細に反映される。存在しない ID には、実際のバックエンドと同じく 200 と空のボディを返す
+ * 結合テスト用の、簡易的なバックエンドの模擬（一覧・詳細・作成・更新・削除）。
+ * 変更は一覧・詳細に反映される。実際のバックエンドと同じく、存在しない ID の取得・更新には 200 と空のボディを、
+ * 削除には 500 を返す（docs/backend-spec.md §6）
  */
 export function setupFakeContentApi(initialContents: StoredContent[]) {
   let contents = [...initialContents]
@@ -28,6 +29,20 @@ export function setupFakeContentApi(initialContents: StoredContent[]) {
     http.get(`${API_BASE_URL}/content/:id`, ({ params }) => {
       const content = findById(params.id)
       return content ? HttpResponse.json(content) : new HttpResponse(null, { status: 200 })
+    }),
+    http.post(`${API_BASE_URL}/content`, () => {
+      const id = Math.max(0, ...contents.map((c) => c.id)) + 1
+      // タイトル・本文を送らずに作成すると null になる
+      const content: StoredContent = { id, title: null, body: null, ...timestamps }
+      contents = [...contents, content]
+      return HttpResponse.json(content, { status: 201 })
+    }),
+    http.delete(`${API_BASE_URL}/content/:id`, ({ params }) => {
+      if (!findById(params.id)) {
+        return new HttpResponse(null, { status: 500 })
+      }
+      contents = contents.filter((c) => c.id !== Number(params.id))
+      return new HttpResponse(null, { status: 204 })
     }),
     http.put(`${API_BASE_URL}/content/:id`, async ({ params, request }) => {
       const update = (await request.json()) as Partial<StoredContent>

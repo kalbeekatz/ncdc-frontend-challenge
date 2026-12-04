@@ -1,10 +1,8 @@
 import { defineConfig } from '@pandacss/dev'
 
-// デザイントークンの定義（docs/tech-selection.md §7、docs/design-spec.md §2〜5）
 // コンポーネントは semanticTokens（bg.*、text.* など）を参照し、基本トークンを直接使わない
 export default defineConfig({
-  // v2 はプリセットを自動で含まない。preset-base（ユーティリティ・条件）だけを使い、
-  // 既定のテーマ（preset-panda の汎用カラーなど）は入れない。デザイン外のトークンを使えなくするため
+  // デザイン外のトークン（preset-panda の汎用カラーなど）を使えないよう、preset-base だけを入れる
   presets: ['@pandacss/preset-base'],
   preflight: true,
   include: ['./src/**/*.{ts,tsx}'],
@@ -56,7 +54,7 @@ export default defineConfig({
           minimum: { value: '10px' },
           body: { value: '1.5' },
           title: { value: '40px' },
-          // 枠（上下 1px ずつ）の内側に置くタイトル。枠と合わせて 40px になる
+          // 上下 1px の枠と合わせて 40px になる
           titleInField: { value: '38px' },
         },
         spacing: {
@@ -106,10 +104,9 @@ export default defineConfig({
             logo: { value: '{colors.gray.900}' },
             selected: { value: '{colors.blue.focus}' },
             inverse: { value: '{colors.white}' },
-            // デザインに定義がないため独自に追加（白背景・#F5F8FA 上で読める濃さの赤）
+            // デザインに定義がないため独自に追加（白・#F5F8FA の背景でコントラスト比 4.5:1 以上）
             error: { value: '{colors.red.600}' },
           },
-          // ボタンの状態ごとの色（docs/design-spec.md §5）
           action: {
             primary: {
               default: { value: '{colors.blue.500}' },

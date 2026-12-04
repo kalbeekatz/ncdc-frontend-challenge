@@ -1,8 +1,7 @@
 import { z } from 'zod'
 
-// フォーム入力のスキーマ。課題の制約を厳密に検証する（docs/tech-selection.md §3-5）。
-// サーバーは文字数を検証しないので（docs/backend-spec.md §4）、ここが唯一の検証になる。
-// 文字数は JavaScript の length で数える（絵文字などは 1 文字が 2 と数えられることがある）
+// サーバーは文字数を検証しないため、ここが唯一の検証になる。
+// 文字数は length で数える（絵文字などは 1 文字が 2 と数えられることがある）
 
 export const TITLE_MAX_LENGTH = 50
 export const BODY_MIN_LENGTH = 10

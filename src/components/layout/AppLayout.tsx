@@ -4,11 +4,10 @@ import { css } from 'styled-system/css'
 import logoUrl from '@/assets/icons/logo.svg'
 
 type AppLayoutProps = {
-  /** サイドバーのロゴより下の中身（ページ一覧と下部のボタン領域。ページの機能が差し込む） */
+  /** サイドバーのロゴより下に表示する中身 */
   sidebarContent?: ReactNode
 }
 
-// 画面全体の骨組み：左にサイドバー（280px）、右にメインペインとフッター（docs/design-spec.md §1〜2）
 export function AppLayout({ sidebarContent }: AppLayoutProps) {
   return (
     <div className={styles.root}>

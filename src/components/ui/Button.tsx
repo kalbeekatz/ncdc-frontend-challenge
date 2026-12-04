@@ -1,9 +1,7 @@
 import type { ComponentProps } from 'react'
 import { css, cva, cx, type RecipeVariantProps } from 'styled-system/css'
 
-// デザインのボタン（docs/design-spec.md §5）。アイコンの下にラベルを置く。
-// cva は定義したすべての variant の CSS を生成するので、variant を変数で渡しても CSS が欠けない
-// （config recipe との違いは docs/tech-selection.md §3-6）
+// cva はすべての variant の CSS を生成するため、visual などを変数で渡しても CSS が欠けない
 const buttonRecipe = cva({
   base: {
     display: 'inline-flex',
@@ -40,8 +38,7 @@ const buttonRecipe = cva({
         },
       },
       secondary: {
-        // 枠線（上下 2px）の分だけ上の余白をなくし、アイコンとラベルの位置を他のボタンとそろえる
-        // （デザイン：アイコンは上端から 2px、ラベルは 26px。docs/design-spec.md §5）
+        // 上下 2px の枠線の分だけ上の余白をなくし、アイコンを上端から 2px、ラベルを 26px にそろえる
         paddingTop: '0',
         backgroundColor: 'action.secondary.default',
         color: 'action.secondary.foreground',
@@ -63,9 +60,7 @@ const buttonRecipe = cva({
       },
     },
     size: {
-      /** ラベル付きの幅 90px（Edit / Done / New page） */
       wide: { width: 'buttonLabeled' },
-      /** 最小幅 40px（Cancel / Save） */
       compact: { width: 'button' },
     },
   },
@@ -77,9 +72,8 @@ const buttonRecipe = cva({
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'children'> &
   RecipeVariantProps<typeof buttonRecipe> & {
-    /** アイコン画像の URL（デザイン素材の SVG） */
+    /** アイコン画像の URL */
     icon: string
-    /** ボタンのラベル。アクセシブルな名前にもなる */
     label: string
   }
 

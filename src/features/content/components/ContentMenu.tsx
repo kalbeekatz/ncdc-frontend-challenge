@@ -7,21 +7,19 @@ import type { Content } from '../schema'
 
 type ContentMenuProps = {
   contents: Content[]
-  /** メニューの編集中は、各行に削除ボタンを表示する（デザイン 02_menu_edit） */
   isEditing: boolean
   onDelete: (id: number) => void
-  /** 削除中のページの ID。そのページの削除ボタンを押せなくする */
+  /** このページの削除ボタンを押せなくする */
   deletingId: number | undefined
 }
 
-/** サイドバーのページ一覧。選択中のページは URL（/pages/:id）で決まる */
 export function ContentMenu({ contents, isEditing, onDelete, deletingId }: ContentMenuProps) {
   return (
     <nav aria-label="ページ">
       <ul className={styles.list}>
         {contents.map((content) => (
           <li key={content.id} className={styles.item}>
-            {/* NavLink は現在の URL と一致すると aria-current="page" を付ける。選択中の見た目はそれに合わせる */}
+            {/* 選択中の見た目は、NavLink が付ける aria-current="page" に合わせる */}
             <NavLink to={`/pages/${content.id}`} className={styles.link}>
               <span className={styles.linkText}>{displayTitle(content.title)}</span>
             </NavLink>
@@ -44,7 +42,7 @@ const styles = {
   list: css({
     listStyle: 'none',
   }),
-  // 選択中の行は、削除ボタンを含む行全体の背景を変える
+  // 削除ボタンを含む行全体の背景を変えるため、li で判定する
   item: css({
     display: 'flex',
     alignItems: 'center',
@@ -57,7 +55,7 @@ const styles = {
       backgroundColor: 'bg.selected',
     },
   }),
-  // リンクは行の高さいっぱいに広げ、行のどこを押しても選べるようにする
+  // 行のどこを押しても選べるよう、リンクを行の高さいっぱいに広げる
   link: css({
     flex: '1',
     minWidth: '0',

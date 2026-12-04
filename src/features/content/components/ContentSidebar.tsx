@@ -8,17 +8,13 @@ import { Button } from '@/components/ui/Button'
 import { useContentsQuery, useCreateContentMutation, useDeleteContentMutation } from '../queries'
 import { ContentMenu } from './ContentMenu'
 
-/**
- * サイドバーの中身：ページ一覧と、下部のボタン領域。
- * 通常は Edit だけを表示し、Edit を押すとメニューの編集（各行の削除、New page での作成）ができる（デザイン 01 / 02）
- */
 export function ContentSidebar() {
   const [isEditing, setIsEditing] = useState(false)
   const { data: contents, isPending } = useContentsQuery()
   const createMutation = useCreateContentMutation()
   const deleteMutation = useDeleteContentMutation()
   const navigate = useNavigate()
-  // サイドバーは /pages/:id の外側（親のレイアウト）にあるので、表示中のページの ID は URL から読む
+  // サイドバーは /pages/:id の親のレイアウトにあり useParams では読めないため、URL から読む
   const currentId = useMatch('/pages/:id')?.params.id
 
   // 前回の作成・削除のエラー表示を残さない
@@ -30,14 +26,13 @@ export function ContentSidebar() {
 
   const createPage = () => {
     createMutation.mutate(undefined, {
-      // 作成したページを開く
       onSuccess: (content) => navigate(`/pages/${content.id}`),
     })
   }
 
   const deletePage = (id: number) => {
     deleteMutation.mutate(id, {
-      // 表示中のページを削除したら、先頭のページへ移る（/ が一覧の先頭へ移動させる）
+      // / は一覧の先頭のページへ移動させる
       onSuccess: () => {
         if (currentId === String(id)) {
           navigate('/', { replace: true })
@@ -127,7 +122,7 @@ const styles = {
     paddingLeft: '10',
     paddingRight: '10',
   }),
-  // 下部のボタン領域（280×60）。New page は左（x=40）、Edit / Done は右（右余白 10）（docs/design-spec.md §2）
+  // New page は左端から 40px、Edit / Done は右端から 10px
   footer: css({
     display: 'flex',
     justifyContent: 'space-between',

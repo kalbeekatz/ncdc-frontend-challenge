@@ -2,13 +2,12 @@ import type { ComponentProps } from 'react'
 import { css, cx } from 'styled-system/css'
 
 type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
-  /** アイコン画像の URL（デザイン素材の SVG） */
+  /** アイコン画像の URL */
   icon: string
-  /** アクセシブルな名前（画面には表示しない） */
+  /** 画面には表示せず、アクセシブルな名前に使う */
   label: string
 }
 
-/** アイコンだけのボタン（デザインの「アイコンのみ」：メニュー行の削除。docs/design-spec.md §5） */
 export function IconButton({ icon, label, className, type, ...props }: IconButtonProps) {
   return (
     <button

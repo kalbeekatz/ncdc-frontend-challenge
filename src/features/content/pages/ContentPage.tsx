@@ -3,7 +3,6 @@ import { ContentNotFoundError } from '../api'
 import { ContentView } from '../components/ContentView'
 import { useContentQuery } from '../queries'
 
-/** /pages/:id のページ。URL の ID からページを取得して表示する */
 export function ContentPage() {
   const { id } = useParams()
   const contentId = Number(id)

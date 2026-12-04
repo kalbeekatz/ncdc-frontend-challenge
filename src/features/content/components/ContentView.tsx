@@ -9,10 +9,8 @@ type ContentViewProps = {
   content: Content
 }
 
-/** ページのタイトルと本文を表示し、それぞれを編集できるようにする */
 export function ContentView({ content }: ContentViewProps) {
-  // タイトルと本文の保存は独立させる。mutation を 1 つにすると、片方の保存中・失敗が
-  // もう片方の Save ボタンやエラー表示にも影響するため、項目ごとに分ける
+  // mutation を 1 つにすると、片方の保存中・失敗がもう片方にも影響するため、項目ごとに分ける
   const titleMutation = useUpdateContentMutation(content.id)
   const bodyMutation = useUpdateContentMutation(content.id)
 
@@ -26,13 +24,12 @@ export function ContentView({ content }: ContentViewProps) {
         saveFailed={titleMutation.isError}
         onEditStart={titleMutation.reset}
         renderInput={({ className, ...inputProps }) => (
-          // 長いタイトルも折り返して全文を表示するため textarea にする（サイドバーでは省略表示）。
-          // 高さは CSS の field-sizing で内容に合わせる。タイトル内の改行は現時点では許容する
+          // 長いタイトルも折り返して全文を表示するため textarea にする
           <textarea
             {...inputProps}
             rows={1}
             aria-label="タイトル"
-            // タイトルが空のときは表示中だけ「無題」と出す（編集中に出すと値が入っているように見える）
+            // 編集中は出さない（値が入っているように見えるため）
             placeholder={inputProps.readOnly ? UNTITLED_LABEL : undefined}
             className={cx(
               className,
@@ -68,7 +65,7 @@ const styles = {
   }),
   titleInput: css({
     width: 'full',
-    // 内容に合わせて高さを伸ばす。未対応のブラウザでは rows={1} の高さ（1 行）のままになる
+    // 未対応のブラウザでは rows={1} の高さ（1 行）のままになる
     fieldSizing: 'content',
     paddingLeft: '30',
     paddingRight: '30',
@@ -80,11 +77,10 @@ const styles = {
     resize: 'none',
     overflowWrap: 'anywhere',
   }),
-  // デザインでは、タイトルは編集中だけ白い背景になる（表示中は背景なし）
   titleEditing: css({
     backgroundColor: 'bg.surface',
   }),
-  // TODO: デザインでは本文の編集中、本文カードとメインペインが画面下端まで伸び、フッターが消える（docs/design-spec.md §7）
+  // TODO: デザインでは本文の編集中、本文カードとメインペインが画面下端まで伸び、フッターが消える
   bodyRow: css({
     flex: '1',
     minHeight: '0',

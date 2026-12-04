@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  // Panda のプラグインはフレームワークのプラグインより前に置く（公式の指定）
+  // Panda の公式の指定で、フレームワークのプラグインより前に置く
   plugins: [pandacss(), react()],
   resolve: {
     alias: {

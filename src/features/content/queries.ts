@@ -9,7 +9,7 @@ import {
   updateContent,
 } from './api'
 
-/** queryKey はこの 1 か所で定義する（docs/tech-selection.md §3-4） */
+/** queryKey はここでだけ定義する */
 export const contentKeys = {
   all: ['contents'] as const,
   list: () => [...contentKeys.all, 'list'] as const,

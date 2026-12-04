@@ -16,9 +16,8 @@ export const timestamps = {
 }
 
 /**
- * 結合テスト用の、簡易的なバックエンドの模擬（一覧・詳細・作成・更新・削除）。
- * 変更は一覧・詳細に反映される。実際のバックエンドと同じく、存在しない ID の取得・更新には 200 と空のボディを、
- * 削除には 500 を返す（docs/backend-spec.md §6）
+ * 変更が一覧・詳細に反映される、簡易的なバックエンドの模擬。
+ * 実際のバックエンドと同じく、存在しない ID の取得・更新には 200 と空のボディを、削除には 500 を返す
  */
 export function setupFakeContentApi(initialContents: StoredContent[]) {
   let contents = [...initialContents]

@@ -1,7 +1,6 @@
 import { Navigate } from 'react-router'
 import { useContentsQuery } from '../queries'
 
-/** / のページ。一覧の先頭のページへ移動する。ページがなければ案内を表示する */
 export function HomePage() {
   const { data: contents } = useContentsQuery()
 

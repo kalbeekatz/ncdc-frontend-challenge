@@ -1,9 +1,8 @@
 import { z } from 'zod'
 
-// API レスポンスのスキーマ。サーバーの実際のデータを受け入れる「寛容な」定義にし、
-// 文字数などの入力ルールはここでは検証しない（docs/tech-selection.md §3-5）。
+// サーバーの実際のデータを受け入れる寛容な定義。文字数などの入力ルールは inputSchema で検証する
 
-/** title / body は null や、キー自体がないことがある（docs/backend-spec.md §5）。どちらも null にそろえる */
+/** title / body は null のことも、キー自体がないこともあるため、null にそろえる */
 const nullableText = z
   .string()
   .nullish()

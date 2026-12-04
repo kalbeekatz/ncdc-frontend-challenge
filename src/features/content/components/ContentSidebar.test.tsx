@@ -65,4 +65,32 @@ describe('ContentSidebar', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('ページを削除できませんでした')
   })
+
+  it('削除と一覧の再取得がどちらも失敗しても、取得済みの一覧を表示し続ける', async () => {
+    const user = userEvent.setup()
+    renderSidebar()
+    await screen.findByRole('link', { name: '最初のページ' })
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    // サーバーが落ちた状態
+    server.use(http.all('*', () => HttpResponse.error()))
+
+    await user.click(screen.getByRole('button', { name: '「最初のページ」を削除' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('ページを削除できませんでした')
+    expect(screen.getByRole('link', { name: '最初のページ' })).toBeInTheDocument()
+  })
+
+  it('メニューの編集を終えると、作成・削除のエラー表示を消す', async () => {
+    server.use(http.delete(`${API_BASE_URL}/content/:id`, () => HttpResponse.error()))
+    const user = userEvent.setup()
+    renderSidebar()
+    await screen.findByRole('link', { name: '最初のページ' })
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    await user.click(screen.getByRole('button', { name: '「最初のページ」を削除' }))
+    await screen.findByRole('alert')
+
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
 })

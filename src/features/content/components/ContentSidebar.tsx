@@ -14,12 +14,19 @@ import { ContentMenu } from './ContentMenu'
  */
 export function ContentSidebar() {
   const [isEditing, setIsEditing] = useState(false)
-  const { data: contents, isPending, isError } = useContentsQuery()
+  const { data: contents, isPending } = useContentsQuery()
   const createMutation = useCreateContentMutation()
   const deleteMutation = useDeleteContentMutation()
   const navigate = useNavigate()
   // サイドバーは /pages/:id の外側（親のレイアウト）にあるので、表示中のページの ID は URL から読む
   const currentId = useMatch('/pages/:id')?.params.id
+
+  // 前回の作成・削除のエラー表示を残さない
+  const toggleEditing = (editing: boolean) => {
+    createMutation.reset()
+    deleteMutation.reset()
+    setIsEditing(editing)
+  }
 
   const createPage = () => {
     createMutation.mutate(undefined, {
@@ -43,9 +50,10 @@ export function ContentSidebar() {
     <div className={styles.root}>
       <div className={styles.body}>
         {/* TODO: 読み込み中・エラー・0 件の表示は文言だけの最低限のもの。見た目を整える */}
+        {/* 再取得に失敗しても、取得済みの一覧があれば表示し続ける */}
         {isPending ? (
           <p className={styles.message}>読み込み中…</p>
-        ) : isError ? (
+        ) : !contents ? (
           <p role="alert" className={styles.message}>
             ページ一覧を取得できませんでした
           </p>
@@ -85,7 +93,7 @@ export function ContentSidebar() {
               visual="primary"
               icon={doneIcon}
               label="Done"
-              onClick={() => setIsEditing(false)}
+              onClick={() => toggleEditing(false)}
             />
           </>
         ) : (
@@ -93,7 +101,7 @@ export function ContentSidebar() {
             visual="primary"
             icon={editIcon}
             label="Edit"
-            onClick={() => setIsEditing(true)}
+            onClick={() => toggleEditing(true)}
             className={styles.alignEnd}
           />
         )}

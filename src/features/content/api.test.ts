@@ -96,11 +96,23 @@ describe('deleteContent', () => {
     await expect(deleteContent(1)).resolves.toBeUndefined()
   })
 
-  it('500（存在しない ID の削除など）は ApiError にする', async () => {
+  it('500 でも、ページがすでに存在しなければ（別のタブで削除済みなど）削除済みとして成功にする', async () => {
     server.use(
-      http.delete(`${API_BASE_URL}/content/999`, () => new HttpResponse(null, { status: 500 })),
+      http.delete(`${API_BASE_URL}/content/1`, () => new HttpResponse(null, { status: 500 })),
+      http.get(`${API_BASE_URL}/content/1`, () => new HttpResponse(null, { status: 200 })),
     )
 
-    await expect(deleteContent(999)).rejects.toBeInstanceOf(ApiError)
+    await expect(deleteContent(1)).resolves.toBeUndefined()
+  })
+
+  it('500 で、ページがまだ存在するなら ApiError にする', async () => {
+    server.use(
+      http.delete(`${API_BASE_URL}/content/1`, () => new HttpResponse(null, { status: 500 })),
+      http.get(`${API_BASE_URL}/content/1`, () =>
+        HttpResponse.json({ id: 1, title: 'A', body: null, ...timestamps }),
+      ),
+    )
+
+    await expect(deleteContent(1)).rejects.toBeInstanceOf(ApiError)
   })
 })

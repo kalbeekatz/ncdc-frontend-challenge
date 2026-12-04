@@ -59,10 +59,10 @@ export function useDeleteContentMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: deleteContent,
-    // 失敗しても一覧を取り直す（別のタブで削除済みだった場合などに、一覧を実際の状態にそろえるため）
-    onSettled: async (_data, _error, id) => {
+    onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: contentKeys.detail(id) })
-      await queryClient.invalidateQueries({ queryKey: contentKeys.list() })
     },
+    // 失敗しても一覧を取り直し、実際の状態にそろえる
+    onSettled: () => queryClient.invalidateQueries({ queryKey: contentKeys.list() }),
   })
 }

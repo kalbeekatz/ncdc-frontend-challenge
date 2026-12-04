@@ -1,4 +1,4 @@
-import { requestJson } from '@/lib/api/client'
+import { ApiError, requestJson } from '@/lib/api/client'
 import { type Content, contentListSchema, contentSchema } from './schema'
 
 /** 指定した ID のページが存在しない */
@@ -53,9 +53,25 @@ export async function createContent(): Promise<Content> {
 }
 
 /**
- * ページを削除する。成功時は 204（ボディなし）。
- * 存在しない ID の削除は、バックエンドの不具合で 500 になる（docs/backend-spec.md §6）ので、ApiError として扱われる
+ * ページを削除する。
+ * バックエンドは削除済みの ID にも 500 を返すため、500 のときはページがまだあるかを確かめ、なければ削除済みとして扱う
  */
 export async function deleteContent(id: number): Promise<void> {
-  await requestJson(`/content/${id}`, { method: 'DELETE' })
+  try {
+    await requestJson(`/content/${id}`, { method: 'DELETE' })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 500 && (await isAlreadyDeleted(id))) {
+      return
+    }
+    throw error
+  }
+}
+
+async function isAlreadyDeleted(id: number): Promise<boolean> {
+  try {
+    await fetchContent(id)
+    return false
+  } catch (error) {
+    return error instanceof ContentNotFoundError
+  }
 }

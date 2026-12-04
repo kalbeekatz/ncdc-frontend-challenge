@@ -56,6 +56,7 @@ NCDC フロントエンドエンジニア採用課題。既存の NestJS 製バ�
 - 変更後は `npm run lint`、`npm run typecheck`、`npm test` を実行し、すべて通ることを確認する。
 - スタイルは Panda CSS で書き、色・余白・サイズなどは `panda.config.ts` のトークンだけを使う（`strictTokens` で型エラーになる）。コンポーネントからは semantic token（`bg.*`、`text.*`、`border.*`）を参照する。
 - `css()` には静的に解析できるリテラルだけを書く。実行時の値を渡さない（CSS が生成されずエラーにもならない）。切り替えは recipe の variant、`data-*` / ARIA 属性、CSS 変数で行う（docs/tech-selection.md §3-6）。
+- `cx()` で同じ CSS プロパティを持つクラスを重ねない。`cx` はクラス名をつなげるだけで、後に書いた方が勝つとは限らない（CSS の並び順で決まる）。切り替えるプロパティは、切り替え先のスタイルのどちらか一方にだけ書く。
 - Panda CSS は v2 の公式ドキュメントだけを参照する。v2 はプリセットを自動で含まない（`@pandacss/preset-base` のみ使用）。
 - React Router は Data Mode だが、loader / action / `useFetcher` / `<Form>` は使わない。データの取得・更新は TanStack Query で行う。
 - `panda.config.ts` を変更したら `npm run codegen` を実行する。

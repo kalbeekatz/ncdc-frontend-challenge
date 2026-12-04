@@ -24,3 +24,21 @@ export async function fetchContent(id: number): Promise<Content> {
   }
   return contentSchema.parse(data)
 }
+
+/** 更新する項目。タイトルと本文は別々に保存するので、どちらか 1 つだけを送る */
+export type ContentUpdate = { title: string } | { body: string }
+
+/**
+ * ページを更新する。サーバーは部分更新に対応しており、送った項目だけが変わる。
+ * 存在しない ID には 200 と空のボディが返るので、取得と同じく「見つからない」とする
+ */
+export async function updateContent(id: number, update: ContentUpdate): Promise<Content> {
+  const data = await requestJson(`/content/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(update),
+  })
+  if (data === null) {
+    throw new ContentNotFoundError(id)
+  }
+  return contentSchema.parse(data)
+}

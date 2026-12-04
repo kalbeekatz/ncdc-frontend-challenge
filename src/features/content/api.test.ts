@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ZodError } from 'zod'
 import { API_BASE_URL, ApiError } from '@/lib/api/client'
 import { server } from '@/test/server'
-import { ContentNotFoundError, fetchContent, fetchContents } from './api'
+import { ContentNotFoundError, fetchContent, fetchContents, updateContent } from './api'
 
 const timestamps = {
   createdAt: '2026-12-01T00:00:00.000Z',
@@ -49,5 +49,15 @@ describe('fetchContent', () => {
     server.use(http.get(`${API_BASE_URL}/content/1`, () => HttpResponse.json({ id: 'one' })))
 
     await expect(fetchContent(1)).rejects.toBeInstanceOf(ZodError)
+  })
+})
+
+describe('updateContent', () => {
+  it('200 と空のボディ（存在しない ID）は ContentNotFoundError にする', async () => {
+    server.use(
+      http.put(`${API_BASE_URL}/content/999`, () => new HttpResponse(null, { status: 200 })),
+    )
+
+    await expect(updateContent(999, { title: 'x' })).rejects.toBeInstanceOf(ContentNotFoundError)
   })
 })

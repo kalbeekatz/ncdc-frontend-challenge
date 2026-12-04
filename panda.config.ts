@@ -26,6 +26,9 @@ export default defineConfig({
             700: { value: '#347CAB' },
             50: { value: '#F5F8FA' },
           },
+          red: {
+            600: { value: '#D32F2F' },
+          },
           gray: {
             900: { value: '#1A1A1A' },
             800: { value: '#333333' },
@@ -53,6 +56,8 @@ export default defineConfig({
           minimum: { value: '10px' },
           body: { value: '1.5' },
           title: { value: '40px' },
+          // 枠（上下 1px ずつ）の内側に置くタイトル。枠と合わせて 40px になる
+          titleInField: { value: '38px' },
         },
         spacing: {
           0: { value: '0' },
@@ -81,6 +86,7 @@ export default defineConfig({
           menuItem: { value: '44px' },
         },
         borderWidths: {
+          none: { value: '0' },
           thin: { value: '1px' },
           thick: { value: '2px' },
         },
@@ -100,6 +106,27 @@ export default defineConfig({
             logo: { value: '{colors.gray.900}' },
             selected: { value: '{colors.blue.focus}' },
             inverse: { value: '{colors.white}' },
+            // デザインに定義がないため独自に追加（白背景・#F5F8FA 上で読める濃さの赤）
+            error: { value: '{colors.red.600}' },
+          },
+          // ボタンの状態ごとの色（docs/design-spec.md §5）
+          action: {
+            primary: {
+              default: { value: '{colors.blue.500}' },
+              hover: { value: '{colors.blue.600}' },
+              pressed: { value: '{colors.blue.700}' },
+            },
+            secondary: {
+              default: { value: '{colors.white}' },
+              hover: { value: '{colors.gray.200}' },
+              pressed: { value: '{colors.gray.300}' },
+              foreground: { value: '{colors.blue.500}' },
+            },
+            normal: {
+              default: { value: '{colors.gray.300}' },
+              hover: { value: '{colors.gray.400}' },
+              pressed: { value: '{colors.gray.500}' },
+            },
           },
           border: {
             divider: { value: '{colors.blue.50}' },

@@ -18,7 +18,8 @@
       {
         "allow": ["**/*.css", "@testing-library/jest-dom/vitest"]
       }
-    ]
+    ],
+    "unicorn/no-array-sort": "off"
   },
   "overrides": [
     {

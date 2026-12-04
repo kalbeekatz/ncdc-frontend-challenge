@@ -18,6 +18,7 @@ export function AppLayout({ sidebarContent }: AppLayoutProps) {
           <span className={styles.serviceName}>ServiceName</span>
         </div>
         <div className={styles.sidebarBody}>{sidebarContent}</div>
+        {/* TODO: ページの作成・削除のボタン（Edit / New page / Done）を置く */}
         <div className={styles.sidebarFooter} />
       </aside>
       <div className={styles.mainColumn}>
@@ -79,6 +80,8 @@ const styles = {
     minWidth: '0',
   }),
   main: css({
+    display: 'flex',
+    flexDirection: 'column',
     flex: '1',
     minHeight: '0',
     marginTop: '30',

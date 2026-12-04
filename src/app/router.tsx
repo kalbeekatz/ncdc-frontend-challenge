@@ -1,15 +1,16 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { ContentMenu, ContentPage, HomePage } from '@/features/content'
 
 // React Router は Data Mode で使うが、使うのはルーティングと useBlocker だけ。
 // データの取得・更新は TanStack Query が担当し、loader / action は使わない（docs/tech-selection.md §3-3）
-export const routes = [
+export const routes: RouteObject[] = [
   {
     path: '/',
-    element: <AppLayout />,
+    element: <AppLayout sidebarContent={<ContentMenu />} />,
     children: [
-      { index: true, element: <p>ページを選択してください</p> },
-      { path: 'pages/:id', element: <p>ページ</p> },
+      { index: true, element: <HomePage /> },
+      { path: 'pages/:id', element: <ContentPage /> },
     ],
   },
 ]

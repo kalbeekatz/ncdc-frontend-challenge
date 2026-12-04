@@ -49,16 +49,20 @@ describe('タイトル・本文の編集と保存', () => {
   it('タイトルを編集して保存すると、タイトルだけを送信し、メインとサイドバーの表示が更新される', async () => {
     const user = userEvent.setup()
     renderRoutes('/pages/1')
-    await screen.findByRole('heading', { name: '最初のページ' })
+    await screen.findByDisplayValue('最初のページ')
 
+    // 表示中は読み取り専用で、Edit を押すと編集できるようになる
+    const input = screen.getByRole('textbox', { name: 'タイトル' })
+    expect(input).toHaveAttribute('readonly')
     const [titleEditButton] = screen.getAllByRole('button', { name: 'Edit' })
     await user.click(titleEditButton!)
-    const input = screen.getByRole('textbox', { name: 'タイトル' })
+    expect(input).not.toHaveAttribute('readonly')
+    expect(input).toHaveFocus()
     await user.clear(input)
     await user.type(input, '新しいタイトル')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByRole('heading', { name: '新しいタイトル' })).toBeInTheDocument()
+    expect(await screen.findByDisplayValue('新しいタイトル')).toBeInTheDocument()
     expect(putRequests).toEqual([{ title: '新しいタイトル' }])
     const sidebar = screen.getByRole('navigation', { name: 'ページ' })
     expect(await within(sidebar).findByRole('link', { name: '新しいタイトル' })).toBeInTheDocument()
@@ -67,7 +71,7 @@ describe('タイトル・本文の編集と保存', () => {
   it('本文が 10 文字未満のときはエラーを表示し、保存できない', async () => {
     const user = userEvent.setup()
     renderRoutes('/pages/1')
-    await screen.findByRole('heading', { name: '最初のページ' })
+    await screen.findByDisplayValue('最初のページ')
 
     const [, bodyEditButton] = screen.getAllByRole('button', { name: 'Edit' })
     await user.click(bodyEditButton!)
@@ -83,14 +87,16 @@ describe('タイトル・本文の編集と保存', () => {
   it('Cancel を押すと、入力内容を破棄して元の表示に戻る', async () => {
     const user = userEvent.setup()
     renderRoutes('/pages/1')
-    await screen.findByRole('heading', { name: '最初のページ' })
+    await screen.findByDisplayValue('最初のページ')
 
     const [titleEditButton] = screen.getAllByRole('button', { name: 'Edit' })
     await user.click(titleEditButton!)
     await user.type(screen.getByRole('textbox', { name: 'タイトル' }), '追記')
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
 
-    expect(screen.getByRole('heading', { name: '最初のページ' })).toBeInTheDocument()
+    const input = screen.getByRole('textbox', { name: 'タイトル' })
+    expect(input).toHaveValue('最初のページ')
+    expect(input).toHaveAttribute('readonly')
     expect(putRequests).toEqual([])
   })
 
@@ -100,7 +106,7 @@ describe('タイトル・本文の編集と保存', () => {
     )
     const user = userEvent.setup()
     renderRoutes('/pages/1')
-    await screen.findByRole('heading', { name: '最初のページ' })
+    await screen.findByDisplayValue('最初のページ')
 
     const [titleEditButton] = screen.getAllByRole('button', { name: 'Edit' })
     await user.click(titleEditButton!)

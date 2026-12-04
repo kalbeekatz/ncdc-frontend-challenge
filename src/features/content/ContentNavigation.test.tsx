@@ -30,7 +30,7 @@ describe('ページ一覧の表示と選択', () => {
   it('/ を開くと先頭のページへ移動し、サイドバーで選択状態になる', async () => {
     const { router } = renderRoutes('/')
 
-    expect(await screen.findByRole('heading', { name: '最初のページ' })).toBeInTheDocument()
+    expect(await screen.findByDisplayValue('最初のページ')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/pages/1')
     expect(screen.getByRole('link', { name: '最初のページ' })).toHaveAttribute(
       'aria-current',
@@ -44,8 +44,8 @@ describe('ページ一覧の表示と選択', () => {
 
     await user.click(await screen.findByRole('link', { name: '二番目のページ' }))
 
-    expect(await screen.findByRole('heading', { name: '二番目のページ' })).toBeInTheDocument()
-    expect(screen.getByText('二番目の本文です。')).toBeInTheDocument()
+    expect(await screen.findByDisplayValue('二番目のページ')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: '本文' })).toHaveValue('二番目の本文です。')
     expect(screen.getByRole('link', { name: '二番目のページ' })).toHaveAttribute(
       'aria-current',
       'page',

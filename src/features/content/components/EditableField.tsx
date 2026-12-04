@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { type ChangeEvent, useEffect, useId, useRef, useState } from 'react'
 import { css, cx } from 'styled-system/css'
 import cancelIcon from '@/assets/icons/cancel.svg'
 import editIcon from '@/assets/icons/edit.svg'
 import saveIcon from '@/assets/icons/save.svg'
 import { Button } from '@/components/ui/Button'
 import type { ContentUpdate } from '../api'
-import { displayTitle } from '../displayTitle'
+import { UNTITLED_LABEL } from '../displayTitle'
 import { bodyInputSchema, titleInputSchema } from '../inputSchema'
 import { useUpdateContentMutation } from '../queries'
 
@@ -26,6 +26,7 @@ type EditableFieldProps = {
 /**
  * タイトルまたは本文を表示し、Edit で編集、Save で保存、Cancel で破棄する（docs/design-spec.md §7）。
  * タイトルと本文はそれぞれ独立して編集・保存する。
+ * 表示中も入力欄（読み取り専用）のまま表示し、要素を差し替えない。切り替えても位置・スクロール・カーソルが保たれる
  */
 export function EditableField({ contentId, field, value }: EditableFieldProps) {
   const { label, schema } = fieldConfig[field]
@@ -37,12 +38,16 @@ export function EditableField({ contentId, field, value }: EditableFieldProps) {
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
   const errorId = useId()
 
-  // 編集を始めたら入力欄にフォーカスを移す
+  // 編集を始めたら入力欄にフォーカスを移す。本文のスクロール位置は動かさない
   useEffect(() => {
-    if (isEditing) {
-      inputRef.current?.focus()
+    const element = inputRef.current
+    if (!isEditing || !element) return
+    element.focus({ preventScroll: true })
+    // タイトルはカーソルを末尾に置く（本文は表示中にクリックした位置などをそのまま使う）
+    if (field === 'title') {
+      element.setSelectionRange(element.value.length, element.value.length)
     }
-  }, [isEditing])
+  }, [isEditing, field])
 
   const validation = isEditing ? schema.safeParse(draft) : null
   const errorMessage = validation?.success === false ? validation.error.issues[0]?.message : null
@@ -66,47 +71,43 @@ export function EditableField({ contentId, field, value }: EditableFieldProps) {
     mutation.mutate(update, { onSuccess: cancelEditing })
   }
 
+  const inputProps = {
+    ref: inputRef,
+    value: draft ?? value ?? '',
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setDraft(event.target.value),
+    readOnly: !isEditing,
+    // 表示中は Tab で止まらないようにする（編集は Edit ボタンから始める）
+    tabIndex: isEditing ? undefined : -1,
+    'aria-label': label,
+    'aria-invalid': errorMessage !== null,
+    'aria-describedby': errorMessage ? errorId : undefined,
+  }
+
   return (
     <div className={cx(styles.row, field === 'body' && styles.bodyRow)}>
       <div className={styles.fieldArea}>
-        {isEditing ? (
-          <>
-            {field === 'title' ? (
-              <input
-                ref={inputRef}
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                aria-label={label}
-                aria-invalid={errorMessage !== null}
-                aria-describedby={errorMessage ? errorId : undefined}
-                className={cx(styles.titleBox, styles.editing)}
-              />
-            ) : (
-              <textarea
-                ref={inputRef}
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                aria-label={label}
-                aria-invalid={errorMessage !== null}
-                aria-describedby={errorMessage ? errorId : undefined}
-                className={cx(styles.bodyBox, styles.editing, styles.textarea)}
-              />
-            )}
-            {errorMessage && (
-              <p id={errorId} className={styles.error}>
-                {errorMessage}
-              </p>
-            )}
-            {mutation.isError && (
-              <p role="alert" className={styles.error}>
-                保存できませんでした。時間をおいて再度お試しください
-              </p>
-            )}
-          </>
-        ) : field === 'title' ? (
-          <h1 className={cx(styles.titleBox, styles.titleText)}>{displayTitle(value)}</h1>
+        {field === 'title' ? (
+          <input
+            {...inputProps}
+            placeholder={isEditing ? undefined : UNTITLED_LABEL}
+            className={cx(styles.titleBox, isEditing ? styles.editing : styles.titleView)}
+          />
         ) : (
-          <div className={cx(styles.bodyBox, styles.bodyText)}>{value}</div>
+          <textarea
+            {...inputProps}
+            className={cx(styles.bodyBox, isEditing ? styles.editing : styles.viewing)}
+          />
+        )}
+        {errorMessage && (
+          <p id={errorId} className={styles.error}>
+            {errorMessage}
+          </p>
+        )}
+        {mutation.isError && (
+          <p role="alert" className={styles.error}>
+            保存できませんでした。時間をおいて再度お試しください
+          </p>
         )}
       </div>
 
@@ -166,7 +167,7 @@ const styles = {
     width: 'buttonLabeled',
     flexShrink: '0',
   }),
-  // 表示時も透明な枠を確保し、編集に切り替えても位置がずれないようにする（docs/design-spec.md §7）
+  // 表示中も透明な枠を確保し、編集で枠の色が付いても位置がずれないようにする（docs/design-spec.md §7）
   titleBox: css({
     width: 'full',
     height: 'button',
@@ -179,11 +180,6 @@ const styles = {
     fontSize: 'title',
     fontWeight: 'bold',
     lineHeight: 'title',
-  }),
-  titleText: css({
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    textOverflow: 'ellipsis',
   }),
   bodyBox: css({
     flex: '1',
@@ -200,15 +196,19 @@ const styles = {
     borderRadius: 'md',
     fontSize: 'body',
     lineHeight: 'body',
-  }),
-  bodyText: css({
-    overflowY: 'auto',
-    // 本文の改行をそのまま表示する（docs/backend-spec.md §10 #12）
-    whiteSpace: 'pre-wrap',
+    resize: 'none',
     overflowWrap: 'anywhere',
   }),
-  textarea: css({
-    resize: 'none',
+  // 表示中：枠を透明にし、フォーカスの枠も出さず、通常のテキストのように見せる
+  viewing: css({
+    color: 'text.default',
+    _focus: { outlineStyle: 'none' },
+  }),
+  titleView: css({
+    backgroundColor: 'transparent',
+    color: 'text.default',
+    textOverflow: 'ellipsis',
+    _focus: { outlineStyle: 'none' },
   }),
   editing: css({
     backgroundColor: 'bg.surface',

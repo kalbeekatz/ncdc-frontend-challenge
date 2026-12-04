@@ -42,3 +42,20 @@ export async function updateContent(id: number, update: ContentUpdate): Promise<
   }
   return contentSchema.parse(data)
 }
+
+/**
+ * ページを新規作成する。タイトル・本文は空（null）のまま作成し、表示では「無題」とする
+ * （新規作成時の初期値は送らない方針）
+ */
+export async function createContent(): Promise<Content> {
+  const data = await requestJson('/content', { method: 'POST', body: JSON.stringify({}) })
+  return contentSchema.parse(data)
+}
+
+/**
+ * ページを削除する。成功時は 204（ボディなし）。
+ * 存在しない ID の削除は、バックエンドの不具合で 500 になる（docs/backend-spec.md §6）ので、ApiError として扱われる
+ */
+export async function deleteContent(id: number): Promise<void> {
+  await requestJson(`/content/${id}`, { method: 'DELETE' })
+}

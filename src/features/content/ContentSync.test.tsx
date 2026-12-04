@@ -15,7 +15,8 @@ describe('保存結果の反映', () => {
     renderRoutes('/pages/1')
     await screen.findByDisplayValue('最初のページ')
 
-    const [titleEdit] = screen.getAllByRole('button', { name: 'Edit' })
+    // サイドバーにも Edit ボタンがあるので、メインの中から探す
+    const [titleEdit] = within(screen.getByRole('main')).getAllByRole('button', { name: 'Edit' })
     await user.click(titleEdit!)
     const input = screen.getByRole('textbox', { name: 'タイトル' })
     await user.clear(input)

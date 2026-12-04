@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { ZodError } from 'zod'
 import { API_BASE_URL, ApiError } from '@/lib/api/client'
 import { server } from '@/test/server'
-import { ContentNotFoundError, fetchContent, fetchContents, updateContent } from './api'
+import {
+  ContentNotFoundError,
+  createContent,
+  deleteContent,
+  fetchContent,
+  fetchContents,
+  updateContent,
+} from './api'
 
 const timestamps = {
   createdAt: '2026-12-01T00:00:00.000Z',
@@ -59,5 +66,41 @@ describe('updateContent', () => {
     )
 
     await expect(updateContent(999, { title: 'x' })).rejects.toBeInstanceOf(ContentNotFoundError)
+  })
+})
+
+describe('createContent', () => {
+  it('空のオブジェクトを送り、キーのない title / body を null にそろえる', async () => {
+    let requestBody: unknown
+    server.use(
+      http.post(`${API_BASE_URL}/content`, async ({ request }) => {
+        requestBody = await request.json()
+        // 実際のバックエンドは、送らなかった title / body のキーを返さないことがある
+        return HttpResponse.json({ id: 3, ...timestamps }, { status: 201 })
+      }),
+    )
+
+    const content = await createContent()
+
+    expect(requestBody).toEqual({})
+    expect(content).toMatchObject({ id: 3, title: null, body: null })
+  })
+})
+
+describe('deleteContent', () => {
+  it('204（ボディなし）なら成功する', async () => {
+    server.use(
+      http.delete(`${API_BASE_URL}/content/1`, () => new HttpResponse(null, { status: 204 })),
+    )
+
+    await expect(deleteContent(1)).resolves.toBeUndefined()
+  })
+
+  it('500（存在しない ID の削除など）は ApiError にする', async () => {
+    server.use(
+      http.delete(`${API_BASE_URL}/content/999`, () => new HttpResponse(null, { status: 500 })),
+    )
+
+    await expect(deleteContent(999)).rejects.toBeInstanceOf(ApiError)
   })
 })

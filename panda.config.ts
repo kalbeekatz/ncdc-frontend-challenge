@@ -127,6 +127,10 @@ export default defineConfig({
               hover: { value: '{colors.gray.400}' },
               pressed: { value: '{colors.gray.500}' },
             },
+            icon: {
+              hover: { value: '{colors.gray.150}' },
+              pressed: { value: '{colors.gray.200}' },
+            },
           },
           border: {
             divider: { value: '{colors.blue.50}' },

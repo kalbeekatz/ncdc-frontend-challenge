@@ -56,6 +56,8 @@ export default defineConfig({
           minimum: { value: '10px' },
           body: { value: '1.5' },
           title: { value: '40px' },
+          // 枠（上下 1px ずつ）の内側に置くタイトル。枠と合わせて 40px になる
+          titleInField: { value: '38px' },
         },
         spacing: {
           0: { value: '0' },

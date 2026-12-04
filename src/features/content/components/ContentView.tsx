@@ -26,8 +26,11 @@ export function ContentView({ content }: ContentViewProps) {
         saveFailed={titleMutation.isError}
         onEditStart={titleMutation.reset}
         renderInput={({ className, ...inputProps }) => (
-          <input
+          // 長いタイトルも折り返して全文を表示するため textarea にする（サイドバーでは省略表示）。
+          // 高さは CSS の field-sizing で内容に合わせる。タイトル内の改行は現時点では許容する
+          <textarea
             {...inputProps}
+            rows={1}
             aria-label="タイトル"
             // タイトルが空のときは表示中だけ「無題」と出す（編集中に出すと値が入っているように見える）
             placeholder={inputProps.readOnly ? UNTITLED_LABEL : undefined}
@@ -65,14 +68,17 @@ const styles = {
   }),
   titleInput: css({
     width: 'full',
-    height: 'button',
+    // 内容に合わせて高さを伸ばす。未対応のブラウザでは rows={1} の高さ（1 行）のままになる
+    fieldSizing: 'content',
     paddingLeft: '30',
     paddingRight: '30',
     borderRadius: 'md',
     fontSize: 'title',
     fontWeight: 'bold',
-    lineHeight: 'title',
-    textOverflow: 'ellipsis',
+    // 1 行のとき、上下の枠（1px ずつ）と合わせてデザインの高さ 40px になる
+    lineHeight: 'titleInField',
+    resize: 'none',
+    overflowWrap: 'anywhere',
   }),
   // デザインでは、タイトルは編集中だけ白い背景になる（表示中は背景なし）
   titleEditing: css({

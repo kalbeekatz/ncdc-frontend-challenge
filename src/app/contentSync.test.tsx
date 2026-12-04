@@ -1,10 +1,10 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { setupFakeContentApi, timestamps } from '@/test/fakeContentApi'
-import { renderRoutes } from '@/test/renderRoutes'
+import { setupFakeContentApi, timestamps } from '@/features/content/testing/fakeContentApi'
+import { renderRoutes } from '@/app/testing/renderRoutes'
 
-// ルートごと描画する結合テスト：保存の結果が、キャッシュを通じて別の部品（サイドバー）にも反映されることを確かめる
+// 保存の結果が、キャッシュを通じて別の部品（サイドバー）にも反映されることを確かめる
 describe('保存結果の反映', () => {
   beforeEach(() => {
     setupFakeContentApi([{ id: 1, title: '最初のページ', body: '最初の本文です。', ...timestamps }])

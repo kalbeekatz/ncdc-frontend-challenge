@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { API_BASE_URL } from '@/lib/api/client'
-import { server } from './server'
+import { server } from '@/test/server'
 
 export type StoredContent = {
   id: number

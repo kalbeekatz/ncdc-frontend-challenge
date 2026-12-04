@@ -167,7 +167,8 @@ const styles = {
     width: 'buttonLabeled',
     flexShrink: '0',
   }),
-  // 表示中も透明な枠を確保し、編集で枠の色が付いても位置がずれないようにする（docs/design-spec.md §7）
+  // 表示中も 1px の枠（透明）を確保し、編集で枠の色が付いても位置がずれないようにする（docs/design-spec.md §7）。
+  // 枠の色は viewing / titleView / editing のどれか 1 つだけが指定する（cx で同じプロパティを重ねると、CSS の並び順で勝敗が決まるため）
   titleBox: css({
     width: 'full',
     height: 'button',
@@ -175,7 +176,6 @@ const styles = {
     paddingRight: '30',
     borderWidth: 'thin',
     borderStyle: 'solid',
-    borderColor: 'transparent',
     borderRadius: 'md',
     fontSize: 'title',
     fontWeight: 'bold',
@@ -192,7 +192,6 @@ const styles = {
     backgroundColor: 'bg.surface',
     borderWidth: 'thin',
     borderStyle: 'solid',
-    borderColor: 'transparent',
     borderRadius: 'md',
     fontSize: 'body',
     lineHeight: 'body',
@@ -201,11 +200,13 @@ const styles = {
   }),
   // 表示中：枠を透明にし、フォーカスの枠も出さず、通常のテキストのように見せる
   viewing: css({
+    borderColor: 'transparent',
     color: 'text.default',
     _focus: { outlineStyle: 'none' },
   }),
   titleView: css({
     backgroundColor: 'transparent',
+    borderColor: 'transparent',
     color: 'text.default',
     textOverflow: 'ellipsis',
     _focus: { outlineStyle: 'none' },

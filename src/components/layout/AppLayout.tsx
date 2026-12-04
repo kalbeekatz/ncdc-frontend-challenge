@@ -18,6 +18,7 @@ export function AppLayout({ sidebarContent }: AppLayoutProps) {
           <span className={styles.serviceName}>ServiceName</span>
         </div>
         <div className={styles.sidebarBody}>{sidebarContent}</div>
+        {/* TODO: ページの作成・削除のボタン（Edit / New page / Done）を置く */}
         <div className={styles.sidebarFooter} />
       </aside>
       <div className={styles.mainColumn}>

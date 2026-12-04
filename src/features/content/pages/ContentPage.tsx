@@ -17,6 +17,7 @@ export function ContentPage() {
 function ContentPageById({ id }: { id: number }) {
   const { data: content, isPending, isError, error } = useContentQuery(id)
 
+  // TODO: 読み込み中・エラーの表示は文言だけの最低限のもの。見た目を整え、「見つかりません」の表示を共通化する
   if (isPending) {
     return <p>読み込み中…</p>
   }

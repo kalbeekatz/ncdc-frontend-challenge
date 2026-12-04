@@ -6,7 +6,8 @@ type ContentViewProps = {
   content: Content
 }
 
-/** ページのタイトルと本文を表示する（編集は別の PR で追加する） */
+// TODO: タイトル・本文それぞれの Edit ボタンと入力欄（編集・保存）を追加する
+/** ページのタイトルと本文を表示する */
 export function ContentView({ content }: ContentViewProps) {
   return (
     <article className={styles.root}>

@@ -7,6 +7,7 @@ import { displayTitle } from '../displayTitle'
 export function ContentMenu() {
   const { data: contents, isPending, isError } = useContentsQuery()
 
+  // TODO: 読み込み中・エラー・0 件の表示は文言だけの最低限のもの。見た目を整える
   if (isPending) {
     return <p className={styles.message}>読み込み中…</p>
   }

@@ -168,6 +168,8 @@ const styles = {
     borderWidth: 'thin',
     borderStyle: 'solid',
     borderColor: 'transparent',
+    // 読み取り専用でもクリックでフォーカスが当たり、文字カーソルが点滅するため見えなくする（文字の選択はできる）
+    caretColor: 'transparent',
     _focus: { outlineStyle: 'none' },
   }),
   // 編集中：デザインどおり 1px の青い枠と青いカーソルで示す。

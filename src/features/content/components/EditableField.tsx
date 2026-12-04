@@ -210,17 +210,14 @@ const styles = {
     textOverflow: 'ellipsis',
     _focus: { outlineStyle: 'none' },
   }),
+  // 編集中：デザインどおり 1px の青い枠と青いカーソルで示す（docs/design-spec.md §7）。
+  // テキスト入力欄はマウスでのフォーカスでも :focus-visible になるため、ブラウザ既定の輪郭線は消す
   editing: css({
     backgroundColor: 'bg.surface',
     borderColor: 'border.input',
     caretColor: 'border.input',
     color: 'text.default',
-    _focusVisible: {
-      outlineWidth: 'thick',
-      outlineStyle: 'solid',
-      outlineColor: 'border.focus',
-      outlineOffset: '2',
-    },
+    _focus: { outlineStyle: 'none' },
   }),
   error: css({
     paddingTop: '10',
